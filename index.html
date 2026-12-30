@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Workforce Portal Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eef2; --panel:#ffffff; --panel2:#f4f7f9; --ink:#14232f; --muted:#5b6f7d;
+    --line:#d7e0e7; --teal:#0e7c7b; --teal-soft:#e0f2f1; --amber:#b97a0c; --amber-soft:#fdf0d7;
+    --violet:#6d4fc2; --violet-soft:#ece6fb; --night:#2b3a8f; --night-soft:#e2e6fa;
+    --red:#c0392b; --red-soft:#fdecea; --green:#1e7d46; --green-soft:#e2f3e8;
+    --header:#0d1f2d; --header2:#12303f; --shadow:0 10px 28px rgba(13,31,45,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1219; --panel:#121e29; --panel2:#172633; --ink:#e8f0f5; --muted:#93a9b8;
+      --line:#24394a; --teal:#2bb3a3; --teal-soft:#123b3a; --amber:#e0a63c; --amber-soft:#3d2f12;
+      --violet:#a78bfa; --violet-soft:#2c2350; --night:#93a5f5; --night-soft:#232c5c;
+      --red:#f08a7d; --red-soft:#45201c; --green:#5cc98a; --green-soft:#173a28;
+      --header:#08141e; --header2:#0d2434; --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button,select,input{font:inherit; min-height:40px}
+  button{cursor:pointer}
+  h1,h2,h3{font-family:"Sora",sans-serif; margin:0}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  /* ---------- Header ---------- */
+  header{
+    background:linear-gradient(120deg,var(--header),var(--header2));
+    color:#eef6fa; padding:26px 20px 22px;
+  }
+  .wrap{max-width:1240px; margin:0 auto}
+  .head-top{display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; justify-content:space-between}
+  .eyebrow{font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#7fd4c9; margin:0 0 6px}
+  header h1{font-size:clamp(24px,4.4vw,38px); line-height:1.12; font-weight:800; max-width:640px}
+  header .sub{color:#b9cfdd; margin:10px 0 0; max-width:640px; font-size:15px; line-height:1.55}
+  .demo-badge{
+    background:rgba(255,196,64,.14); border:1px solid rgba(255,196,64,.55); color:#ffd97a;
+    border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.5; max-width:320px;
+  }
+  .demo-badge strong{display:block; font-family:"Sora",sans-serif; font-size:13px; letter-spacing:.04em}
+  .demo-badge code{font-family:"IBM Plex Mono",monospace; font-size:12px; word-break:break-word}
+  .demo-badge.live{background:rgba(46,184,113,.16); border-color:rgba(46,184,113,.65); color:#8fe3b0}
+  .stack{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .stack span{
+    font-family:"IBM Plex Mono",monospace; font-size:12px; padding:6px 11px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.28); color:#dcecf4; background:rgba(255,255,255,.06);
+  }
+  .stack span b{color:#7fd4c9; font-weight:600}
+
+  main{padding:20px 16px 40px}
+  .try{
+    display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 16px; margin-bottom:16px; font-size:13.5px; color:var(--muted);
+  }
+  .try strong{color:var(--ink); font-family:"Sora",sans-serif; font-size:13px}
+  .try .step b{color:var(--teal)}
+
+  /* ---------- Stats ---------- */
+  .stats{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+  .stat .label{font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+  .stat .value{font-family:"Sora",sans-serif; font-size:32px; font-weight:800; margin:4px 0 2px; line-height:1}
+  .stat .hint{font-size:12.5px; color:var(--muted)}
+  .stat.alert .value{color:var(--red)}
+  .stat .bar{height:6px; border-radius:99px; background:var(--panel2); margin-top:10px; overflow:hidden}
+  .stat .bar i{display:block; height:100%; background:var(--teal); border-radius:99px; transition:width .5s ease}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:16px; align-items:start}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px}
+  .card + .card{margin-top:16px}
+  .card-head{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:6px}
+  .card-head h2{font-size:18px; font-weight:700}
+  .card-head .desc{color:var(--muted); font-size:13px; margin:3px 0 0}
+  .actions{display:flex; flex-wrap:wrap; gap:8px}
+  .btn{
+    border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+    border-radius:10px; padding:8px 14px; font-weight:600; font-size:13.5px;
+    display:inline-flex; align-items:center; gap:7px; transition:transform .12s ease, background .12s ease;
+  }
+  .btn:hover{background:var(--teal-soft)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--teal); border-color:var(--teal); color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.danger{background:var(--red); border-color:var(--red); color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.small{min-height:36px; padding:5px 11px; font-size:12.5px}
+
+  /* ---------- Conflict banner ---------- */
+  .conflict-banner{
+    display:none; gap:12px; align-items:flex-start; margin:12px 0 4px;
+    background:var(--red-soft); border:1px solid var(--red); border-radius:12px; padding:12px 14px;
+  }
+  .conflict-banner.show{display:flex}
+  .conflict-banner .icon{font-size:18px; line-height:1.2}
+  .conflict-banner strong{font-family:"Sora",sans-serif; font-size:14px}
+  .conflict-banner ul{margin:5px 0 0; padding-left:18px; font-size:13.5px; line-height:1.55}
+  .ok-banner{
+    display:none; margin:12px 0 4px; background:var(--green-soft); border:1px solid var(--green);
+    color:var(--ink); border-radius:12px; padding:11px 14px; font-size:13.5px;
+  }
+  .ok-banner.show{display:block}
+
+  /* ---------- Shift grid ---------- */
+  .legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin:12px 0; font-size:12.5px; color:var(--muted)}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .dot{width:11px; height:11px; border-radius:4px; display:inline-block}
+  .grid-scroll{overflow:hidden}
+  table.grid{width:100%; border-collapse:separate; border-spacing:5px; table-layout:fixed}
+  table.grid th{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.04em; padding:2px 0 6px; text-align:center}
+  table.grid th.today{color:var(--teal)}
+  table.grid th .dnum{display:block; font-family:"IBM Plex Mono",monospace; font-weight:500; font-size:11px}
+  table.grid td.emp{width:19%; vertical-align:middle; padding-right:4px}
+  .emp-name{font-weight:700; font-size:13.5px; line-height:1.25}
+  .emp-role{font-size:11.5px; color:var(--muted); line-height:1.3}
+  .cell{
+    width:100%; min-height:52px; border-radius:10px; border:1px solid transparent;
+    padding:6px 4px; text-align:center; font-size:12px; font-weight:700; line-height:1.3;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    transition:transform .1s ease, box-shadow .1s ease; color:var(--ink);
+  }
+  .cell small{font-weight:500; font-size:10.5px; opacity:.75; font-family:"IBM Plex Mono",monospace}
+  .cell:hover{transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.14)}
+  .cell.M{background:var(--amber-soft); color:var(--amber); border-color:var(--amber)}
+  .cell.D{background:var(--teal-soft); color:var(--teal); border-color:var(--teal)}
+  .cell.E{background:var(--violet-soft); color:var(--violet); border-color:var(--violet)}
+  .cell.N{background:var(--night-soft); color:var(--night); border-color:var(--night)}
+  .cell.O{background:var(--panel2); color:var(--muted); border:1px dashed var(--line); font-weight:600}
+  .cell.empty{background:transparent; border:1px dashed var(--line); color:var(--muted); font-size:16px}
+  .cell.conflict{outline:2px solid var(--red); outline-offset:1px; position:relative}
+  .cell .warn{color:var(--red); font-size:11px}
+
+  /* Mobile day view */
+  .day-tabs{display:none; gap:6px; margin:12px 0; flex-wrap:wrap}
+  .day-tabs button{
+    flex:1 1 0; min-width:40px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--muted); font-weight:700; font-size:12.5px; padding:7px 2px; min-height:44px;
+  }
+  .day-tabs button small{display:block; font-family:"IBM Plex Mono",monospace; font-weight:500; font-size:10.5px}
+  .day-tabs button.active{background:var(--teal); border-color:var(--teal); color:#fff}
+  .day-list{display:none; flex-direction:column; gap:8px}
+  .day-row{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; color:var(--ink);
+  }
+  .day-row .grow{flex:1; min-width:0}
+  .day-row .chip{flex:0 0 auto}
+  .chip{
+    display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700;
+    padding:5px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap;
+  }
+  .chip.M{background:var(--amber-soft); color:var(--amber); border-color:var(--amber)}
+  .chip.D{background:var(--teal-soft); color:var(--teal); border-color:var(--teal)}
+  .chip.E{background:var(--violet-soft); color:var(--violet); border-color:var(--violet)}
+  .chip.N{background:var(--night-soft); color:var(--night); border-color:var(--night)}
+  .chip.O,.chip.empty{background:var(--panel); color:var(--muted); border:1px dashed var(--line)}
+  .chip.conflict{outline:2px solid var(--red); outline-offset:1px}
+
+  /* Coverage */
+  .coverage{margin-top:18px; border-top:1px solid var(--line); padding-top:14px}
+  .coverage h3{font-size:14px; margin-bottom:4px}
+  .coverage p{margin:0 0 12px; font-size:12.5px; color:var(--muted)}
+  .cov-bars{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; align-items:end}
+  .cov{text-align:center}
+  .cov .track{height:74px; display:flex; align-items:flex-end; background:var(--panel2); border-radius:8px; overflow:hidden; position:relative}
+  .cov .fill{width:100%; background:var(--teal); border-radius:8px 8px 0 0; transition:height .5s ease}
+  .cov .fill.low{background:var(--amber)}
+  .cov .fill.crit{background:var(--red)}
+  .cov .n{font-family:"IBM Plex Mono",monospace; font-size:11.5px; margin-top:5px; color:var(--muted)}
+  .cov .d{font-size:11.5px; font-weight:700}
+
+  /* ---------- Side column ---------- */
+  .live-dot{width:9px; height:9px; border-radius:99px; background:var(--green); display:inline-block; animation:pulse 1.6s infinite}
+  .live-dot.paused{background:var(--muted); animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,184,113,.5)}70%{box-shadow:0 0 0 8px rgba(46,184,113,0)}100%{box-shadow:0 0 0 0 rgba(46,184,113,0)}}
+  .feed{list-style:none; margin:10px 0 0; padding:0; display:flex; flex-direction:column; gap:0; max-height:340px; overflow-y:auto}
+  .feed li{display:flex; gap:10px; padding:10px 2px; border-bottom:1px solid var(--line); font-size:13px; line-height:1.45}
+  .feed li:last-child{border-bottom:none}
+  .feed .avatar{
+    flex:0 0 32px; width:32px; height:32px; border-radius:10px; display:grid; place-items:center;
+    font-family:"Sora",sans-serif; font-weight:700; font-size:12px; color:#fff;
+  }
+  .feed .when{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); display:block; margin-top:2px}
+  .feed li.fresh{animation:slidein .45s ease}
+  @keyframes slidein{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
+
+  .alloc{margin-top:6px; display:flex; flex-direction:column; gap:14px}
+  .alloc .row .top{display:flex; justify-content:space-between; gap:8px; font-size:13.5px}
+  .alloc .row .top b{font-weight:700}
+  .alloc .row .top span{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--muted); white-space:nowrap}
+  .alloc .track{height:9px; background:var(--panel2); border-radius:99px; margin-top:6px; overflow:hidden}
+  .alloc .fill{height:100%; border-radius:99px; background:var(--teal); transition:width .5s ease}
+  .alloc .fill.short{background:var(--amber)}
+  .alloc .dept{font-size:12px; color:var(--muted)}
+
+  /* ---------- Employees ---------- */
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0}
+  .search{flex:1 1 220px; position:relative}
+  .search input{
+    width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel2);
+    color:var(--ink); padding:9px 14px 9px 38px; font-size:14px;
+  }
+  .search::before{content:"⌕"; position:absolute; left:13px; top:50%; transform:translateY(-54%); color:var(--muted); font-size:18px}
+  .filters{display:flex; flex-wrap:wrap; gap:6px}
+  .filters button{
+    border:1px solid var(--line); background:var(--panel2); color:var(--muted);
+    border-radius:999px; padding:6px 13px; font-size:12.5px; font-weight:700; min-height:36px;
+  }
+  .filters button.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  table.emp-table{width:100%; border-collapse:collapse; font-size:14px}
+  table.emp-table th{
+    text-align:left; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted);
+    padding:10px 10px; border-bottom:2px solid var(--line);
+  }
+  table.emp-table td{padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  table.emp-table tr:last-child td{border-bottom:none}
+  .person{display:flex; align-items:center; gap:11px}
+  .person .avatar{flex:0 0 38px; width:38px; height:38px; border-radius:12px; display:grid; place-items:center; color:#fff; font-family:"Sora",sans-serif; font-weight:700; font-size:13px}
+  .person b{display:block; font-size:14px}
+  .person span{font-size:12px; color:var(--muted)}
+  .tag{display:inline-block; font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:var(--panel2); border:1px solid var(--line)}
+  .status{font-size:12.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px}
+  .status i{width:8px; height:8px; border-radius:99px; background:var(--green); display:inline-block}
+  .status.off i{background:var(--muted)} .status.night i{background:var(--night)} .status.off{color:var(--muted)}
+  .util{min-width:110px}
+  .util .track{height:7px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-top:4px}
+  .util .fill{height:100%; background:var(--teal); border-radius:99px}
+  .util .fill.over{background:var(--red)}
+  .util span{font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted)}
+  .row-actions{display:flex; gap:6px; justify-content:flex-end}
+  .empty-state{text-align:center; padding:34px 16px; color:var(--muted); font-size:14px}
+
+  /* ---------- Architecture / API ---------- */
+  .arch{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px}
+  .layers{display:flex; flex-direction:column; gap:0; margin-top:12px}
+  .layer{
+    border:1px solid var(--line); border-radius:12px; padding:13px 15px; background:var(--panel2);
+    display:flex; gap:13px; align-items:flex-start;
+  }
+  .layer .badge{
+    flex:0 0 auto; font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600;
+    padding:4px 9px; border-radius:7px; margin-top:2px;
+  }
+  .layer b{font-family:"Sora",sans-serif; font-size:14.5px; display:block}
+  .layer p{margin:3px 0 0; font-size:13px; color:var(--muted); line-height:1.5}
+  .arrow{text-align:center; color:var(--muted); font-size:15px; padding:3px 0; font-family:"IBM Plex Mono",monospace}
+  .arrow span{font-size:11px; letter-spacing:.05em}
+  .api-log{
+    background:#0b1722; color:#c9e4ef; border-radius:12px; padding:14px 16px; margin-top:12px;
+    font-family:"IBM Plex Mono",monospace; font-size:12.5px; line-height:1.9; height:262px; overflow-y:auto;
+  }
+  .api-log .m-get{color:#7fd4c9} .api-log .m-post{color:#ffd97a} .api-log .m-ws{color:#a78bfa} .api-log .m-del{color:#f08a7d}
+  .api-log .ok{color:#5cc98a} .api-log .err{color:#f08a7d} .api-log .dim{color:#6d8a9c}
+  footer{margin-top:22px; text-align:center; color:var(--muted); font-size:13px; line-height:1.6; padding:0 10px}
+
+  /* ---------- Modal / toast ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(6,16,24,.58); display:none;
+    align-items:flex-end; justify-content:center; z-index:50; padding:0;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--panel); color:var(--ink); width:100%; max-width:480px; max-height:92dvh; overflow-y:auto;
+    border-radius:20px 20px 0 0; padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    animation:rise .3s ease;
+  }
+  @media (min-width:640px){ .overlay{align-items:center; padding:20px} .modal{border-radius:20px} }
+  @keyframes rise{from{opacity:0; transform:translateY(18px)}to{opacity:1; transform:none}}
+  .modal h2{font-size:19px; margin-bottom:4px}
+  .modal .desc{color:var(--muted); font-size:13.5px; margin:0 0 16px; line-height:1.5}
+  .field{margin-bottom:13px}
+  .field label{display:block; font-size:12.5px; font-weight:700; margin-bottom:5px; letter-spacing:.02em}
+  .field input,.field select{
+    width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel2);
+    color:var(--ink); padding:10px 12px; font-size:14.5px;
+  }
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .form-error{display:none; background:var(--red-soft); border:1px solid var(--red); border-radius:10px; padding:11px 13px; font-size:13.5px; margin-bottom:13px; line-height:1.5}
+  .form-error.show{display:block}
+  .modal-actions{display:flex; gap:9px; margin-top:18px; flex-wrap:wrap}
+  .modal-actions .btn{flex:1; justify-content:center; min-height:46px}
+  .modal-actions .btn.ghost{flex:0 0 auto}
+  #toasts{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); z-index:60; display:flex; flex-direction:column; gap:8px; width:min(430px,calc(100vw - 28px))}
+  .toast{
+    background:var(--header); color:#eef6fa; border-radius:12px; padding:13px 16px; font-size:14px;
+    box-shadow:0 14px 34px rgba(0,0,0,.35); display:flex; gap:10px; align-items:flex-start; line-height:1.45;
+    animation:rise .3s ease;
+  }
+  .toast.warn{background:#5c241c}
+  .toast b{font-family:"Sora",sans-serif}
+
+  @media (max-width:1020px){
+    .layout{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .arch{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat:last-child{grid-column:span 2}
+    .grid-scroll{display:none}
+    .day-tabs{display:flex}
+    .day-list{display:flex}
+    table.emp-table thead{display:none}
+    table.emp-table, table.emp-table tbody, table.emp-table tr, table.emp-table td{display:block; width:100%}
+    table.emp-table tr{border:1px solid var(--line); border-radius:14px; padding:8px 12px; margin-bottom:10px; background:var(--panel2)}
+    table.emp-table td{border-bottom:none; padding:6px 2px}
+    table.emp-table td::before{
+      content:attr(data-label); display:block; font-size:10.5px; font-weight:700;
+      letter-spacing:.07em; text-transform:uppercase; color:var(--muted); margin-bottom:3px;
+    }
+    table.emp-table td:first-child::before{display:none}
+    .row-actions{justify-content:flex-start}
+    .row-actions .btn{flex:1; justify-content:center; min-height:42px}
+    .field-row{grid-template-columns:1fr}
+    .card{padding:15px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="head-top">
+      <div>
+        <p class="eyebrow">Python Full-Stack Project</p>
+        <h1>Workforce &amp; Resource Management Portal</h1>
+        <p class="sub">Shift scheduling, employee management, resource allocation and real-time updates — built as a React frontend over a FastAPI service with PostgreSQL storage.</p>
+        <div class="stack" aria-label="Technology stack">
+          <span><b>React</b> SPA</span>
+          <span><b>FastAPI</b> REST API</span>
+          <span><b>PostgreSQL</b> + SQLAlchemy</span>
+          <span><b>WebSockets</b> live updates</span>
+          <span><b>Python</b> scheduling engine</span>
+        </div>
+      </div>
+      <div class="demo-badge" id="backend-badge" role="status">
+        <strong>SIMULATED — backend start karo: <code>cd backend &amp;&amp; uvicorn main:app --port 8003</code></strong>
+        Checking <code>http://localhost:8003/health</code>… tab tak demo data chal raha hai.
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="try">
+      <strong>Try it:</strong>
+      <span class="step"><b>1</b> Add an employee</span>
+      <span class="step"><b>2</b> Click any grid cell to assign a shift</span>
+      <span class="step"><b>3</b> Put a Night shift before a next-day Morning to trigger conflict detection</span>
+    </div>
+
+    <!-- Stats -->
+    <section class="stats" aria-label="Key numbers">
+      <div class="stat">
+        <div class="label">Employees</div>
+        <div class="value" id="stat-employees">–</div>
+        <div class="hint" id="stat-depts">–</div>
+      </div>
+      <div class="stat">
+        <div class="label">Shifts this week</div>
+        <div class="value" id="stat-shifts">–</div>
+        <div class="hint" id="stat-hours">–</div>
+      </div>
+      <div class="stat">
+        <div class="label">Coverage</div>
+        <div class="value" id="stat-coverage">–</div>
+        <div class="hint">Of daily target · 8 staff/day</div>
+        <div class="bar"><i id="stat-coverage-bar" style="width:0%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="label">Open slots</div>
+        <div class="value" id="stat-open">–</div>
+        <div class="hint">Unassigned cells in the grid</div>
+      </div>
+      <div class="stat" id="stat-conflict-card">
+        <div class="label">Conflicts</div>
+        <div class="value" id="stat-conflicts">–</div>
+        <div class="hint" id="stat-conflict-hint">Rest &amp; overtime checks</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Schedule -->
+      <section class="card" aria-label="Weekly shift schedule">
+        <div class="card-head">
+          <div>
+            <h2>Weekly shift schedule</h2>
+            <p class="desc" id="schedule-desc">Current week · Click a cell to assign or change a shift</p>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btn-autofill" type="button">✦ Auto-fill open slots</button>
+            <button class="btn primary" id="btn-assign" type="button">+ Assign shift</button>
+          </div>
+        </div>
+
+        <div class="conflict-banner" id="conflict-banner" role="alert">
+          <span class="icon">⚠️</span>
+          <div>
+            <strong id="conflict-title">Scheduling conflicts detected</strong>
+            <ul id="conflict-list"></ul>
+          </div>
+        </div>
+        <div class="ok-banner" id="ok-banner">✅ No conflicts — every employee has at least 11 hours of rest between shifts and nobody exceeds 40 hours this week.</div>
+
+        <div class="legend" aria-label="Shift legend">
+          <span><i class="dot" style="background:var(--amber)"></i> Morning 06–14</span>
+          <span><i class="dot" style="background:var(--teal)"></i> Day 09–17</span>
+          <span><i class="dot" style="background:var(--violet)"></i> Evening 14–22</span>
+          <span><i class="dot" style="background:var(--night)"></i> Night 22–06</span>
+          <span><i class="dot" style="background:var(--panel2);border:1px dashed var(--line)"></i> Off / open</span>
+          <span><i class="dot" style="background:transparent;border:2px solid var(--red)"></i> Conflict</span>
+        </div>
+
+        <div class="grid-scroll">
+          <table class="grid" id="shift-grid" aria-label="Shift grid"></table>
+        </div>
+
+        <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Choose a day"></div>
+        <div class="day-list" id="day-list"></div>
+
+        <div class="coverage">
+          <h3>Daily coverage</h3>
+          <p>Staff scheduled per day against a target of <span id="cov-target">8</span>. Amber or red means the day is short-staffed.</p>
+          <div class="cov-bars" id="cov-bars"></div>
+        </div>
+      </section>
+
+      <!-- Side column -->
+      <div>
+        <section class="card" aria-label="Live activity">
+          <div class="card-head">
+            <div>
+              <h2><span class="live-dot" id="live-dot"></span>&nbsp; Live activity</h2>
+              <p class="desc">Simulated WebSocket stream · <span class="mono">/ws/updates</span></p>
+            </div>
+            <button class="btn small" id="btn-live" type="button" aria-pressed="true">Pause</button>
+          </div>
+          <ul class="feed" id="feed"></ul>
+        </section>
+
+        <section class="card" aria-label="Resource allocation">
+          <div class="card-head">
+            <div>
+              <h2>Resource allocation</h2>
+              <p class="desc">People assigned to each project this week vs. requirement</p>
+            </div>
+          </div>
+          <div class="alloc" id="alloc"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Employees -->
+    <section class="card" style="margin-top:16px" aria-label="Employees">
+      <div class="card-head">
+        <div>
+          <h2>Employees</h2>
+          <p class="desc" id="emp-desc">Directory synced from the simulated <span class="mono">GET /api/employees</span> endpoint</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btn-reset" type="button">↺ Reset demo</button>
+          <button class="btn primary" id="btn-add" type="button">+ Add employee</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <input type="search" id="search" placeholder="Search name, role, skill or location…" aria-label="Search employees">
+        </div>
+        <div class="filters" id="dept-filters" aria-label="Filter by department"></div>
+      </div>
+
+      <div id="emp-table-wrap"></div>
+    </section>
+
+    <!-- Architecture + API log -->
+    <div class="arch">
+      <section class="card" aria-label="System architecture">
+        <div class="card-head">
+          <div>
+            <h2>How the real system is built</h2>
+            <p class="desc">The production architecture this demo simulates</p>
+          </div>
+        </div>
+        <div class="layers">
+          <div class="layer">
+            <span class="badge" style="background:var(--teal-soft);color:var(--teal)">CLIENT</span>
+            <div>
+              <b>React single-page app</b>
+              <p>Shift grid, employee directory and allocation dashboards. State managed with hooks; live events pushed over WebSocket and merged into the UI without a refresh.</p>
+            </div>
+          </div>
+          <div class="arrow">⇅ <span>REST JSON + WebSocket</span></div>
+          <div class="layer">
+            <span class="badge" style="background:var(--amber-soft);color:var(--amber)">API</span>
+            <div>
+              <b>FastAPI service (Python)</b>
+              <p>Async endpoints for employees, shifts and allocations with Pydantic validation. The scheduling engine checks rest-period and overtime rules and returns <span class="mono">409 Conflict</span> on violations.</p>
+            </div>
+          </div>
+          <div class="arrow">⇅ <span>SQLAlchemy ORM</span></div>
+          <div class="layer">
+            <span class="badge" style="background:var(--night-soft);color:var(--night)">DATA</span>
+            <div>
+              <b>PostgreSQL</b>
+              <p>Normalised tables for employees, departments, shifts, projects and allocations, with constraints that prevent double-booking at the database level.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Simulated API log">
+        <div class="card-head">
+          <div>
+            <h2>Simulated API log</h2>
+            <p class="desc">Every action above “calls” the FastAPI backend — watch the requests land here</p>
+          </div>
+        </div>
+        <div class="api-log" id="api-log" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <footer>
+      Frontend demo of the Workforce &amp; Resource Management Portal. All data is fictional and lives only in this page —
+      refreshing resets it. No real server, database or API keys are involved.
+    </footer>
+  </div>
+</main>
+
+<!-- Add employee modal -->
+<div class="overlay" id="overlay-add" role="dialog" aria-modal="true" aria-labelledby="add-title">
+  <div class="modal">
+    <h2 id="add-title">Add employee</h2>
+    <p class="desc">Creates a record via the simulated <span class="mono">POST /api/employees</span> endpoint and adds a row to the schedule grid.</p>
+    <form id="form-add">
+      <div class="form-error" id="add-error"></div>
+      <div class="field">
+        <label for="add-name">Full name</label>
+        <input id="add-name" type="text" placeholder="e.g. Neha Kapoor" autocomplete="off" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="add-role">Role</label>
+          <input id="add-role" type="text" placeholder="e.g. Backend Engineer" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="add-dept">Department</label>
+          <select id="add-dept">
+            <option>Engineering</option><option>Support</option><option>Operations</option>
+            <option>Design</option><option>Quality</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="add-skill">Primary skill</label>
+          <input id="add-skill" type="text" placeholder="e.g. Python / FastAPI" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="add-location">Location</label>
+          <select id="add-location">
+            <option>Gurugram</option><option>Bengaluru</option><option>Hyderabad</option>
+            <option>Delhi</option><option>Pune</option><option>Remote</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit">Add employee</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Assign shift modal -->
+<div class="overlay" id="overlay-assign" role="dialog" aria-modal="true" aria-labelledby="assign-title">
+  <div class="modal">
+    <h2 id="assign-title">Assign shift</h2>
+    <p class="desc">The scheduling engine validates rest periods and weekly hours before saving, exactly like the FastAPI service.</p>
+    <form id="form-assign">
+      <div class="form-error" id="assign-error" role="alert"></div>
+      <div class="field">
+        <label for="assign-emp">Employee</label>
+        <select id="assign-emp"></select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="assign-day">Day</label>
+          <select id="assign-day"></select>
+        </div>
+        <div class="field">
+          <label for="assign-shift">Shift</label>
+          <select id="assign-shift">
+            <option value="M">Morning · 06:00–14:00</option>
+            <option value="D">Day · 09:00–17:00</option>
+            <option value="E">Evening · 14:00–22:00</option>
+            <option value="N">Night · 22:00–06:00</option>
+            <option value="O">Off day</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="assign-project">Allocate to project</label>
+        <select id="assign-project"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" data-close>Cancel</button>
+        <button class="btn" type="button" id="btn-clear-shift" style="display:none">Clear cell</button>
+        <button class="btn primary" type="submit" id="btn-assign-submit">Assign shift</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const API_BASE = "http://localhost:8003";
+  var backendLive = false;   // true only after /health + data load succeed
+  var liveStats = null;      // last GET /api/stats payload when live
+
+  var DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  // Grid columns are the real current week (Mon–Sun) so a UI day maps
+  // straight to a real YYYY-MM-DD date for POST /api/shifts.
+  var WEEK_DATES = [], DATES = [], TODAY = 4;
+  (function computeWeek(){
+    var now = new Date();
+    TODAY = (now.getDay()+6)%7; // Mon=0 … Sun=6
+    var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate()-TODAY);
+    for(var i=0;i<7;i++){
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()+i);
+      WEEK_DATES.push(d); DATES.push(d.getDate());
+    }
+  })();
+  function dayLabel(d){ return DATES[d]+" "+MONTHS[WEEK_DATES[d].getMonth()]; }
+  function isoDateForDay(d){
+    var dt = WEEK_DATES[d];
+    function pad(n){ return (n<10?"0":"")+n; }
+    return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());
+  }
+  // UI shift type -> backend start/end (HH:MM). Backend needs end>start on
+  // the same date, so Night 22–06 is sent as 22:00–23:59 (compromise).
+  var SHIFT_TIMES = {
+    M:{start_time:"06:00", end_time:"14:00"},
+    D:{start_time:"09:00", end_time:"17:00"},
+    E:{start_time:"14:00", end_time:"22:00"},
+    N:{start_time:"22:00", end_time:"23:59"}
+  };
+  function shiftTypeForStart(start){
+    if(start==="06:00") return "M";
+    if(start==="14:00") return "E";
+    if(start==="22:00") return "N";
+    return "D"; // 09:00 and anything else renders as Day
+  }
+  var TARGET_PER_DAY = 8;
+  var SHIFTS = {
+    M:{name:"Morning", time:"06–14"},
+    D:{name:"Day",     time:"09–17"},
+    E:{name:"Evening", time:"14–22"},
+    N:{name:"Night",   time:"22–06"},
+    O:{name:"Off",     time:""}
+  };
+  var PROJECTS = [
+    {name:"Apollo Platform",     dept:"Engineering", need:5},
+    {name:"Customer Support Desk", dept:"Support",   need:3},
+    {name:"Ops Command Centre",  dept:"Operations",  need:3},
+    {name:"Design System",       dept:"Design",      need:2},
+    {name:"Release QA",          dept:"Quality",     need:2}
+  ];
+  var AVATAR_COLORS = ["#0e7c7b","#6d4fc2","#b97a0c","#2b3a8f","#c0392b","#1e7d46","#a03d7c","#33658a","#7a5c00","#4a6741"];
+
+  function seedEmployees(){
+    return [
+      {id:1,  name:"Aarav Mehta",    role:"Backend Engineer",     dept:"Engineering", skill:"Python / FastAPI", location:"Gurugram"},
+      {id:2,  name:"Priya Sharma",   role:"Frontend Engineer",    dept:"Engineering", skill:"React / TypeScript", location:"Remote"},
+      {id:3,  name:"Rohan Verma",    role:"Support Lead",         dept:"Support",     skill:"Customer Ops",     location:"Bengaluru"},
+      {id:4,  name:"Sneha Iyer",     role:"QA Engineer",          dept:"Quality",     skill:"Test Automation",  location:"Hyderabad"},
+      {id:5,  name:"Vikram Singh",   role:"DevOps Engineer",      dept:"Engineering", skill:"AWS / Docker",     location:"Gurugram"},
+      {id:6,  name:"Ananya Gupta",   role:"Product Designer",     dept:"Design",      skill:"UX / UI",          location:"Remote"},
+      {id:7,  name:"Kabir Malhotra", role:"Operations Analyst",   dept:"Operations",  skill:"Scheduling",       location:"Delhi"},
+      {id:8,  name:"Meera Nair",     role:"Data Analyst",         dept:"Operations",  skill:"SQL / Python",     location:"Remote"},
+      {id:9,  name:"Arjun Patel",    role:"Full-Stack Developer", dept:"Engineering", skill:"React / FastAPI",  location:"Pune"},
+      {id:10, name:"Ishita Rao",     role:"Support Specialist",   dept:"Support",     skill:"Customer Ops",     location:"Bengaluru"}
+    ];
+  }
+  // shifts[empId] = array of 7 cells: {t:'M'|'D'|'E'|'N'|'O', p:projectName} or null (open)
+  function cell(t,p){ return {t:t, p:p||null}; }
+  function seedShifts(){
+    var A="Apollo Platform", S="Customer Support Desk", O="Ops Command Centre", DS="Design System", Q="Release QA";
+    return {
+      1:[cell("D",A),cell("D",A),cell("D",A),cell("D",A),cell("D",A),cell("O"),cell("O")],
+      2:[cell("D",A),cell("D",A),cell("E",A),cell("D",A),cell("D",A),cell("O"),null],
+      3:[cell("M",S),cell("M",S),cell("M",S),cell("O"),cell("M",S),cell("M",S),cell("O")],
+      4:[cell("D",Q),cell("D",Q),cell("D",Q),cell("D",Q),cell("O"),cell("O"),null],
+      5:[cell("E",A),cell("N",A),cell("M",A),cell("D",A),cell("D",A),cell("O"),cell("O")], // Tue Night -> Wed Morning = rest conflict
+      6:[cell("D",DS),cell("D",DS),cell("O"),cell("D",DS),cell("D",DS),cell("O"),cell("O")],
+      7:[cell("M",O),cell("M",O),cell("M",O),cell("M",O),cell("M",O),cell("M",O),cell("O")], // 6 shifts = overtime conflict
+      8:[cell("D",O),cell("E",O),cell("D",O),cell("D",O),cell("E",O),cell("O"),null],
+      9:[cell("D",A),cell("D",A),cell("D",A),cell("E",A),cell("D",A),cell("O"),cell("O")],
+      10:[cell("E",S),cell("E",S),cell("O"),cell("E",S),cell("E",S),cell("E",S),null]
+    };
+  }
+
+  var employees, shifts, nextId;
+  var deptFilter = "All";
+  var searchText = "";
+  var selectedDay = TODAY;
+  var liveOn = true;
+  var pendingOverride = null;
+
+  function resetData(){
+    employees = seedEmployees();
+    shifts = seedShifts();
+    nextId = 11;
+  }
+  resetData();
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function empById(id){ for(var i=0;i<employees.length;i++) if(employees[i].id===id) return employees[i]; return null; }
+  function initials(name){ return name.split(/\s+/).map(function(w){return w[0];}).slice(0,2).join("").toUpperCase(); }
+  function colorFor(id){ return AVATAR_COLORS[(id-1)%AVATAR_COLORS.length]; }
+  function isWork(c){ return c && c.t!=="O"; }
+  function workCount(id){ return (shifts[id]||[]).filter(isWork).length; }
+  function nowTime(){
+    var d=new Date();
+    return d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+  }
+
+  /* ---------- live FastAPI backend (falls back to simulated data) ---------- */
+  function setBadge(live){
+    var badge=$("backend-badge");
+    if(live){
+      badge.classList.add("live");
+      badge.innerHTML="<strong>● LIVE BACKEND</strong>"+
+        "Connected to <code>"+API_BASE+"</code> — employees, shifts &amp; stats are real (FastAPI + SQLite).";
+      $("emp-desc").innerHTML='Directory synced from the live <span class="mono">GET /api/employees</span> endpoint';
+    }else{
+      badge.classList.remove("live");
+      badge.innerHTML="<strong>SIMULATED — backend start karo: <code>cd backend &amp;&amp; uvicorn main:app --port 8003</code></strong>"+
+        "Backend nahi mila, isliye demo data chal raha hai. Backend start karke page refresh karo.";
+    }
+  }
+  function emailFromName(name){
+    // Backend requires an email; the add-employee form has no email field.
+    var slug=name.toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\.+|\.+$/g,"");
+    return (slug||"employee")+"@example.com";
+  }
+  function deptFromRole(role){
+    var r=role.toLowerCase();
+    if(r.indexOf("design")>-1) return "Design";
+    if(r.indexOf("support")>-1) return "Support";
+    if(r.indexOf("qa")>-1||r.indexOf("quality")>-1||r.indexOf("test")>-1) return "Quality";
+    if(r.indexOf("manager")>-1||r.indexOf("operations")>-1||r.indexOf("analyst")>-1) return "Operations";
+    return "Engineering";
+  }
+  // fetch wrapper: resolves with JSON, rejects with {status, detail}
+  function apiFetch(path, options){
+    return fetch(API_BASE+path, options).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(body){
+        if(!res.ok){
+          var detail=(body&&body.detail)||("HTTP "+res.status);
+          if(typeof detail!=="string") detail=JSON.stringify(detail);
+          var err=new Error(detail); err.status=res.status; err.detail=detail;
+          throw err;
+        }
+        return body;
+      });
+    });
+  }
+  function jsonPost(path, payload){
+    return apiFetch(path,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+  }
+  function refreshStats(){
+    if(!backendLive) return Promise.resolve();
+    return apiFetch("/api/stats").then(function(stats){
+      liveStats=stats;
+      apiLog("GET","/api/stats",200,stats.total_employees+" employees · "+stats.total_shifts+" shifts");
+      renderAll();
+    }).catch(function(){ /* keep last known stats */ });
+  }
+  function applyBackendData(empRows, shiftRows, stats){
+    employees=empRows.map(function(e){
+      return {id:e.id, name:e.name, role:e.role, email:e.email,
+              dept:deptFromRole(e.role), skill:e.email, location:"—"};
+    });
+    shifts={};
+    employees.forEach(function(emp){ shifts[emp.id]=[null,null,null,null,null,null,null]; });
+    var mondayIso=isoDateForDay(0);
+    shiftRows.forEach(function(s){
+      if(!shifts[s.employee_id]) return;
+      // Only current-week shifts fit the 7-column grid; others still
+      // count in /api/stats. Same employee+day twice: last one wins.
+      var diff=Math.round((new Date(s.date+"T00:00:00")-new Date(mondayIso+"T00:00:00"))/86400000);
+      if(diff<0||diff>6) return;
+      var emp=empById(s.employee_id);
+      var proj=PROJECTS.filter(function(p){ return emp&&p.dept===emp.dept; })[0];
+      shifts[s.employee_id][diff]={t:shiftTypeForStart(s.start_time), p:proj?proj.name:null};
+    });
+    nextId=employees.reduce(function(m,e){ return Math.max(m,e.id); },0)+1;
+    liveStats=stats;
+  }
+  function loadBackend(){
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ ctrl.abort(); },2500):null;
+    return apiFetch("/health", ctrl?{signal:ctrl.signal}:undefined)
+      .then(function(){
+        if(timer) clearTimeout(timer);
+        return Promise.all([apiFetch("/api/employees"),apiFetch("/api/shifts"),apiFetch("/api/stats")]);
+      })
+      .then(function(results){
+        backendLive=true;
+        applyBackendData(results[0],results[1],results[2]);
+        setBadge(true);
+        apiLog("GET","/health",200,"live backend connected");
+        apiLog("GET","/api/employees",200,results[0].length+" records");
+        apiLog("GET","/api/shifts",200,results[1].length+" records");
+        apiLog("GET","/api/stats",200,results[2].total_employees+" employees · "+results[2].total_shifts+" shifts");
+        feedItem(null,"<b>Live backend connected</b> — data ab FastAPI + SQLite se aa raha hai ("+API_BASE+").",true);
+        renderAll();
+      })
+      .catch(function(){
+        if(timer) clearTimeout(timer);
+        backendLive=false; liveStats=null;
+        setBadge(false);
+        apiLog("GET","/health",0,"backend offline — simulated data");
+        renderAll(); // simulated seed data stays on screen, page never empty
+      });
+  }
+
+  /* ---------- conflict engine (simulated FastAPI rules) ---------- */
+  // Returns list of {empId, day, type, message}
+  function findConflicts(){
+    var out=[];
+    employees.forEach(function(emp){
+      var week = shifts[emp.id]||[];
+      for(var d=0; d<6; d++){
+        var today=week[d], next=week[d+1];
+        if(today && today.t==="N" && next && (next.t==="M"||next.t==="D")){
+          out.push({empId:emp.id, day:d+1, type:"rest",
+            message: emp.name+": Night shift on "+DAYS[d]+" ends 06:00, but the "+SHIFTS[next.t].name+
+                     " shift on "+DAYS[d+1]+" starts at "+(next.t==="M"?"06:00":"09:00")+" — less than 11 hours of rest."});
+        }
+        if(today && today.t==="E" && next && next.t==="M"){
+          out.push({empId:emp.id, day:d+1, type:"rest",
+            message: emp.name+": Evening shift on "+DAYS[d]+" ends 22:00 and the Morning shift on "+DAYS[d+1]+
+                     " starts 06:00 — only 8 hours of rest."});
+        }
+      }
+      var n = workCount(emp.id);
+      if(n>5){
+        out.push({empId:emp.id, day:-1, type:"overtime",
+          message: emp.name+" is scheduled for "+n+" shifts ("+(n*8)+" hours) this week — over the 40-hour limit."});
+      }
+    });
+    return out;
+  }
+  function conflictCells(){
+    var set={};
+    findConflicts().forEach(function(c){ if(c.day>=0) set[c.empId+":"+c.day]=true; });
+    return set;
+  }
+  // Would assigning shift t to emp on day create a NEW conflict? Returns messages.
+  function previewConflicts(empId, day, t){
+    var before = findConflicts().map(function(c){return c.message;});
+    var old = shifts[empId][day];
+    shifts[empId][day] = {t:t, p:old?old.p:null};
+    var after = findConflicts();
+    shifts[empId][day] = old;
+    return after.filter(function(c){ return before.indexOf(c.message)===-1; })
+                .map(function(c){ return c.message; });
+  }
+
+  /* ---------- API log + feed + toast ---------- */
+  function apiLog(method, path, status, note){
+    var log=$("api-log");
+    var cls = method==="GET"?"m-get":method==="POST"?"m-post":method==="DELETE"?"m-del":"m-ws";
+    var statusCls = status>=400 ? "err" : "ok";
+    var ms = 18 + Math.floor(Math.random()*90);
+    var line=document.createElement("div");
+    line.innerHTML = '<span class="dim">'+nowTime()+'</span> <span class="'+cls+'">'+method+'</span> '+
+      esc(path)+' <span class="'+statusCls+'">'+status+'</span> <span class="dim">'+ms+'ms'+(note?" · "+esc(note):"")+'</span>';
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+  function feedItem(emp, html, fresh){
+    var li=document.createElement("li");
+    if(fresh) li.className="fresh";
+    var avatar = emp
+      ? '<span class="avatar" style="background:'+colorFor(emp.id)+'">'+initials(emp.name)+'</span>'
+      : '<span class="avatar" style="background:#33658a">⚙</span>';
+    li.innerHTML = avatar+'<div>'+html+'<span class="when">'+nowTime()+' IST</span></div>';
+    var feed=$("feed");
+    feed.insertBefore(li, feed.firstChild);
+    while(feed.children.length>14) feed.removeChild(feed.lastChild);
+  }
+  function toast(title, body, warn){
+    var t=document.createElement("div");
+    t.className="toast"+(warn?" warn":"");
+    t.innerHTML="<span>"+(warn?"⚠️":"✅")+"</span><div><b>"+esc(title)+"</b><br>"+esc(body)+"</div>";
+    $("toasts").appendChild(t);
+    setTimeout(function(){ t.remove(); }, 4600);
+  }
+
+  /* ---------- rendering ---------- */
+  function renderStats(){
+    var totalShifts=0, open=0;
+    employees.forEach(function(emp){
+      (shifts[emp.id]||[]).forEach(function(c){
+        if(isWork(c)) totalShifts++;
+        if(!c) open++;
+      });
+    });
+    var conflicts=findConflicts();
+    var coverage=0;
+    for(var d=0;d<7;d++){
+      var staffed=employees.filter(function(e){return isWork((shifts[e.id]||[])[d]);}).length;
+      coverage+=Math.min(1, staffed/TARGET_PER_DAY);
+    }
+    coverage=Math.round(coverage/7*100);
+    var depts={}; employees.forEach(function(e){depts[e.dept]=true;});
+
+    if(backendLive&&liveStats){
+      // Headline numbers come straight from GET /api/stats.
+      var liveHours=liveStats.hours_per_employee.reduce(function(sum,h){ return sum+h.total_hours; },0);
+      $("stat-employees").textContent=liveStats.total_employees;
+      $("stat-depts").textContent="Live · GET /api/stats";
+      $("stat-shifts").textContent=liveStats.total_shifts;
+      $("stat-hours").textContent=(Math.round(liveHours*100)/100)+" scheduled hours (all dates)";
+    }else{
+      $("stat-employees").textContent=employees.length;
+      $("stat-depts").textContent="Across "+Object.keys(depts).length+" departments";
+      $("stat-shifts").textContent=totalShifts;
+      $("stat-hours").textContent=(totalShifts*8)+" scheduled hours";
+    }
+    $("stat-coverage").textContent=coverage+"%";
+    $("stat-coverage-bar").style.width=coverage+"%";
+    $("stat-open").textContent=open;
+    $("stat-conflicts").textContent=conflicts.length;
+    $("stat-conflict-card").className="stat"+(conflicts.length?" alert":"");
+    $("stat-conflict-hint").textContent=conflicts.length?"Needs manager attention":"All checks passing";
+
+    var banner=$("conflict-banner"), ok=$("ok-banner");
+    if(conflicts.length){
+      banner.classList.add("show"); ok.classList.remove("show");
+      $("conflict-title").textContent=conflicts.length+" scheduling conflict"+(conflicts.length>1?"s":"")+" detected";
+      $("conflict-list").innerHTML=conflicts.map(function(c){return "<li>"+esc(c.message)+"</li>";}).join("");
+    }else{
+      banner.classList.remove("show"); ok.classList.add("show");
+    }
+    renderCoverage();
+  }
+
+  function renderCoverage(){
+    var html="";
+    for(var d=0;d<7;d++){
+      var staffed=employees.filter(function(e){return isWork((shifts[e.id]||[])[d]);}).length;
+      var pct=Math.min(100, Math.round(staffed/TARGET_PER_DAY*100));
+      var cls=pct>=100?"":(pct>=70?"low":"crit");
+      html+='<div class="cov"><div class="track"><div class="fill '+cls+'" style="height:'+Math.max(6,pct)+'%"></div></div>'+
+            '<div class="n">'+staffed+'/'+TARGET_PER_DAY+'</div><div class="d">'+DAYS[d]+'</div></div>';
+    }
+    $("cov-bars").innerHTML=html;
+  }
+
+  function cellButton(emp, d, bad){
+    var c=(shifts[emp.id]||[])[d];
+    var isBad=bad[emp.id+":"+d];
+    if(!c){
+      return '<button type="button" class="cell empty" data-assign="'+emp.id+':'+d+'" aria-label="Assign shift for '+esc(emp.name)+' on '+DAYS[d]+'">+</button>';
+    }
+    var s=SHIFTS[c.t];
+    return '<button type="button" class="cell '+c.t+(isBad?" conflict":"")+'" data-assign="'+emp.id+':'+d+'" '+
+      'aria-label="'+esc(emp.name)+' '+s.name+' shift on '+DAYS[d]+(isBad?", conflict":"")+'">'+
+      (isBad?'<span class="warn">⚠ conflict</span>':"")+s.name+(s.time?'<small>'+s.time+'</small>':"")+'</button>';
+  }
+
+  function renderGrid(){
+    var bad=conflictCells();
+    var html="<thead><tr><th style='text-align:left'>Employee</th>";
+    for(var d=0;d<7;d++){
+      html+='<th class="'+(d===TODAY?"today":"")+'">'+DAYS[d]+(d===TODAY?" · Today":"")+'<span class="dnum">'+dayLabel(d)+'</span></th>';
+    }
+    html+="</tr></thead><tbody>";
+    employees.forEach(function(emp){
+      html+='<tr><td class="emp"><div class="emp-name">'+esc(emp.name)+'</div><div class="emp-role">'+esc(emp.role)+'</div></td>';
+      for(var d=0;d<7;d++) html+="<td>"+cellButton(emp,d,bad)+"</td>";
+      html+="</tr>";
+    });
+    html+="</tbody>";
+    $("shift-grid").innerHTML=html;
+
+    // Mobile day tabs + list
+    $("day-tabs").innerHTML=DAYS.map(function(day,d){
+      return '<button type="button" role="tab" data-day="'+d+'" class="'+(d===selectedDay?"active":"")+'" aria-selected="'+(d===selectedDay)+'">'+
+             day+'<small>'+dayLabel(d)+(d===TODAY?" ·":"")+'</small></button>';
+    }).join("");
+    $("day-list").innerHTML=employees.map(function(emp){
+      var c=(shifts[emp.id]||[])[selectedDay];
+      var isBad=bad[emp.id+":"+selectedDay];
+      var chip = c
+        ? '<span class="chip '+c.t+(isBad?" conflict":"")+'">'+(isBad?"⚠ ":"")+SHIFTS[c.t].name+(SHIFTS[c.t].time?" · "+SHIFTS[c.t].time:"")+'</span>'
+        : '<span class="chip empty">+ Assign</span>';
+      return '<button type="button" class="day-row" data-assign="'+emp.id+':'+selectedDay+'">'+
+        '<span class="avatar" style="flex:0 0 36px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-family:Sora,sans-serif;font-weight:700;font-size:12px;background:'+colorFor(emp.id)+'">'+initials(emp.name)+'</span>'+
+        '<span class="grow"><span class="emp-name">'+esc(emp.name)+'</span><br><span class="emp-role">'+esc(emp.role)+(c&&c.p?" · "+esc(c.p):"")+'</span></span>'+
+        chip+'</button>';
+    }).join("");
+  }
+
+  function renderAlloc(){
+    $("alloc").innerHTML=PROJECTS.map(function(proj){
+      var people={};
+      employees.forEach(function(emp){
+        (shifts[emp.id]||[]).forEach(function(c){
+          if(isWork(c)&&c.p===proj.name) people[emp.id]=true;
+        });
+      });
+      var n=Object.keys(people).length;
+      var pct=Math.min(100, Math.round(n/proj.need*100));
+      return '<div class="row"><div class="top"><b>'+esc(proj.name)+'</b><span>'+n+' / '+proj.need+' people</span></div>'+
+             '<div class="dept">'+esc(proj.dept)+(n<proj.need?' · <span style="color:var(--amber);font-weight:700">needs '+(proj.need-n)+' more</span>':' · fully staffed')+'</div>'+
+             '<div class="track"><div class="fill'+(n<proj.need?" short":"")+'" style="width:'+pct+'%"></div></div></div>';
+    }).join("");
+  }
+
+  function renderFilters(){
+    var depts=["All","Engineering","Support","Operations","Design","Quality"];
+    $("dept-filters").innerHTML=depts.map(function(d){
+      return '<button type="button" data-dept="'+d+'" class="'+(d===deptFilter?"active":"")+'">'+d+'</button>';
+    }).join("");
+  }
+
+  function statusFor(emp){
+    var c=(shifts[emp.id]||[])[TODAY];
+    if(!c) return {label:"Unscheduled today", cls:"off"};
+    if(c.t==="O") return {label:"Off today", cls:"off"};
+    if(c.t==="N") return {label:"Night shift today", cls:"night"};
+    return {label:SHIFTS[c.t].name+" shift today", cls:""};
+  }
+
+  function renderEmployees(){
+    var q=searchText.trim().toLowerCase();
+    var rows=employees.filter(function(emp){
+      if(deptFilter!=="All"&&emp.dept!==deptFilter) return false;
+      if(!q) return true;
+      return (emp.name+" "+emp.role+" "+emp.skill+" "+emp.location+" "+emp.dept).toLowerCase().indexOf(q)>-1;
+    });
+    if(!rows.length){
+      $("emp-table-wrap").innerHTML='<div class="empty-state">No employees match your search.<br><button class="btn small" type="button" id="btn-clear-search" style="margin-top:12px">Clear search &amp; filters</button></div>';
+      var b=$("btn-clear-search");
+      if(b) b.addEventListener("click",function(){ searchText=""; $("search").value=""; deptFilter="All"; renderAll(); });
+      return;
+    }
+    var html='<table class="emp-table"><thead><tr><th>Employee</th><th>Department</th><th>Skill</th><th>Location</th><th>Status</th><th>Weekly load</th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+    rows.forEach(function(emp){
+      var n=workCount(emp.id), hours=n*8, pct=Math.min(100,Math.round(hours/40*100));
+      var st=statusFor(emp);
+      html+='<tr>'+
+        '<td><div class="person"><span class="avatar" style="background:'+colorFor(emp.id)+'">'+initials(emp.name)+'</span>'+
+          '<span><b>'+esc(emp.name)+'</b><span>'+esc(emp.role)+'</span></span></div></td>'+
+        '<td data-label="Department"><span class="tag">'+esc(emp.dept)+'</span></td>'+
+        '<td data-label="Skill">'+esc(emp.skill||"—")+'</td>'+
+        '<td data-label="Location">'+esc(emp.location)+'</td>'+
+        '<td data-label="Status"><span class="status '+st.cls+'"><i></i>'+st.label+'</span></td>'+
+        '<td data-label="Weekly load"><div class="util"><span>'+n+' shifts · '+hours+'h / 40h</span>'+
+          '<div class="track"><div class="fill'+(hours>40?" over":"")+'" style="width:'+pct+'%"></div></div></div></td>'+
+        '<td data-label="Actions"><div class="row-actions">'+
+          '<button class="btn small" type="button" data-assign-emp="'+emp.id+'">Assign shift</button>'+
+          '<button class="btn small ghost" type="button" data-remove-emp="'+emp.id+'" aria-label="Remove '+esc(emp.name)+'">Remove</button>'+
+        '</div></td></tr>';
+    });
+    html+="</tbody></table>";
+    $("emp-table-wrap").innerHTML=html;
+  }
+
+  function renderAll(){
+    renderStats(); renderGrid(); renderAlloc(); renderFilters(); renderEmployees();
+  }
+
+  /* ---------- modals ---------- */
+  function openModal(id){
+    $(id).classList.add("open");
+    var first=$(id).querySelector("input,select");
+    if(first) setTimeout(function(){ first.focus(); },60);
+  }
+  function closeModals(){
+    document.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("open"); });
+    pendingOverride=null;
+  }
+  document.querySelectorAll(".overlay").forEach(function(o){
+    o.addEventListener("click",function(e){ if(e.target===o) closeModals(); });
+  });
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click",closeModals);
+  });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeModals(); });
+
+  /* ---------- add employee ---------- */
+  $("btn-add").addEventListener("click",function(){
+    $("add-error").classList.remove("show");
+    openModal("overlay-add");
+  });
+  $("form-add").addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=$("add-name").value.trim();
+    var role=$("add-role").value.trim();
+    var err=$("add-error");
+    if(name.length<3||role.length<3){
+      err.textContent="Please enter the employee's full name and role (at least 3 characters each).";
+      err.classList.add("show"); return;
+    }
+    var dup=employees.some(function(emp){ return emp.name.toLowerCase()===name.toLowerCase(); });
+    if(dup){
+      err.textContent="An employee named “"+name+"” already exists — the API would reject this with 409 Conflict.";
+      err.classList.add("show");
+      apiLog("POST","/api/employees",409,"duplicate name");
+      return;
+    }
+    if(backendLive){
+      var payload={name:name, role:role, email:emailFromName(name)};
+      var dept=$("add-dept").value, skill=$("add-skill").value.trim(), loc=$("add-location").value;
+      jsonPost("/api/employees",payload).then(function(created){
+        var emp={id:created.id, name:created.name, role:created.role, email:created.email,
+                 dept:dept, skill:skill||created.email, location:loc};
+        employees.push(emp);
+        shifts[emp.id]=[null,null,null,null,null,null,null];
+        nextId=Math.max(nextId,emp.id+1);
+        apiLog("POST","/api/employees",201,"id="+emp.id+" · "+created.email);
+        feedItem(emp,"<b>"+esc(emp.name)+"</b> joined "+esc(emp.dept)+" as "+esc(emp.role)+" (saved in backend, id "+emp.id+").",true);
+        toast("Employee added (live)", emp.name+" saved via POST /api/employees as "+created.email+".");
+        e.target.reset(); closeModals(); renderAll(); refreshStats();
+      }).catch(function(error){
+        err.textContent="Backend ne employee save nahi kiya ("+(error.status||"network")+"): "+(error.detail||error.message);
+        err.classList.add("show");
+        apiLog("POST","/api/employees",error.status||0,error.detail||"request failed");
+      });
+      return;
+    }
+    var emp={
+      id:nextId++, name:name, role:role, dept:$("add-dept").value,
+      skill:$("add-skill").value.trim()||"—", location:$("add-location").value
+    };
+    employees.push(emp);
+    shifts[emp.id]=[null,null,null,null,null,null,null];
+    apiLog("POST","/api/employees",201,"id="+emp.id);
+    feedItem(emp,"<b>"+esc(emp.name)+"</b> joined "+esc(emp.dept)+" as "+esc(emp.role)+" ("+esc(emp.location)+").",true);
+    toast("Employee added", emp.name+" is now in the directory and the schedule grid. Assign them a shift to get started.");
+    e.target.reset();
+    closeModals();
+    renderAll();
+  });
+
+  /* ---------- assign shift ---------- */
+  function fillAssignForm(empId, day){
+    $("assign-emp").innerHTML=employees.map(function(emp){
+      return '<option value="'+emp.id+'"'+(emp.id===empId?" selected":"")+'>'+esc(emp.name)+" — "+esc(emp.role)+"</option>";
+    }).join("");
+    $("assign-day").innerHTML=DAYS.map(function(d,i){
+      return '<option value="'+i+'"'+(i===day?" selected":"")+'>'+d+" "+dayLabel(i)+(i===TODAY?" (today)":"")+"</option>";
+    }).join("");
+    $("assign-project").innerHTML=PROJECTS.map(function(p){
+      return '<option value="'+esc(p.name)+'">'+esc(p.name)+" ("+esc(p.dept)+")</option>";
+    }).join("");
+    var c=(shifts[empId]||[])[day];
+    if(c){
+      $("assign-shift").value=c.t;
+      if(c.p) $("assign-project").value=c.p;
+    }else{
+      $("assign-shift").value="D";
+      var emp=empById(empId);
+      var match=PROJECTS.filter(function(p){return emp&&p.dept===emp.dept;})[0];
+      if(match) $("assign-project").value=match.name;
+    }
+    $("btn-clear-shift").style.display=c?"":"none";
+    $("assign-error").classList.remove("show");
+    $("btn-assign-submit").textContent="Assign shift";
+    $("btn-assign-submit").className="btn primary";
+    pendingOverride=null;
+  }
+  function openAssign(empId, day){
+    fillAssignForm(empId||employees[0].id, (day===undefined?TODAY:day));
+    openModal("overlay-assign");
+  }
+  $("btn-assign").addEventListener("click",function(){ openAssign(employees[0].id, TODAY); });
+  $("assign-emp").addEventListener("change",function(){
+    fillAssignForm(parseInt(this.value,10), parseInt($("assign-day").value,10));
+  });
+  $("assign-day").addEventListener("change",function(){
+    fillAssignForm(parseInt($("assign-emp").value,10), parseInt(this.value,10));
+  });
+  ["assign-shift","assign-project"].forEach(function(id){
+    $(id).addEventListener("change",function(){
+      pendingOverride=null;
+      $("assign-error").classList.remove("show");
+      $("btn-assign-submit").textContent="Assign shift";
+      $("btn-assign-submit").className="btn primary";
+    });
+  });
+
+  $("form-assign").addEventListener("submit",function(e){
+    e.preventDefault();
+    var empId=parseInt($("assign-emp").value,10);
+    var day=parseInt($("assign-day").value,10);
+    var t=$("assign-shift").value;
+    var project=$("assign-project").value;
+    var emp=empById(empId);
+    var key=empId+":"+day+":"+t;
+
+    if(backendLive){
+      if(t==="O"){
+        // Backend has no "off day" / shift-delete endpoint: local only,
+        // a saved backend shift for that day reappears on reload.
+        shifts[empId][day]={t:"O", p:null};
+        apiLog("POST","/api/shifts",0,"off day — local only, backend me save nahi hua");
+        toast("Off day marked (local only)", emp.name+" → Off on "+DAYS[day]+" "+dayLabel(day)+". Backend me off-day save nahi hota.");
+        closeModals(); renderAll();
+        return;
+      }
+      var times=SHIFT_TIMES[t];
+      jsonPost("/api/shifts",{
+        employee_id:empId, date:isoDateForDay(day),
+        start_time:times.start_time, end_time:times.end_time
+      }).then(function(created){
+        shifts[empId][day]={t:t, p:project};
+        apiLog("POST","/api/shifts",201,"id="+created.id+" emp="+empId+" date="+created.date+" "+created.start_time+"–"+created.end_time+" ("+created.hours+"h)");
+        feedItem(emp,"<b>"+esc(emp.name)+"</b> assigned the <b>"+SHIFTS[t].name+"</b> shift on "+DAYS[day]+" "+dayLabel(day)+" for "+esc(project)+" (saved in backend).",true);
+        toast("Shift assigned (live)", emp.name+" → "+SHIFTS[t].name+" on "+DAYS[day]+" "+dayLabel(day)+" ("+created.date+", "+created.hours+"h).");
+        closeModals(); renderAll(); refreshStats();
+      }).catch(function(error){
+        var errBox=$("assign-error");
+        errBox.innerHTML="<b>⚠ Backend returned "+(error.status||"error")+(error.status===409?" Conflict":"")+".</b><br>"+esc(error.detail||error.message)+
+          "<br><br>Pick a different day or shift — live mode me override nahi hota.";
+        errBox.classList.add("show");
+        apiLog("POST","/api/shifts",error.status||0,error.detail||"request failed");
+        toast("Shift rejected by backend", error.detail||error.message, true);
+      });
+      return;
+    }
+
+    if(t!=="O"){
+      var problems=previewConflicts(empId,day,t);
+      if(problems.length && pendingOverride!==key){
+        pendingOverride=key;
+        var err=$("assign-error");
+        err.innerHTML="<b>⚠ Conflict detected — the API returned 409.</b><br>"+problems.map(esc).join("<br>")+
+          "<br><br>Pick a different shift, or press <b>Assign anyway</b> to override as a manager.";
+        err.classList.add("show");
+        $("btn-assign-submit").textContent="Assign anyway (override)";
+        $("btn-assign-submit").className="btn danger";
+        apiLog("POST","/api/shifts",409,"rest/overtime rule violated");
+        toast("Conflict detected", problems[0], true);
+        return;
+      }
+    }
+    var overridden = pendingOverride===key;
+    shifts[empId][day]={t:t, p:t==="O"?null:project};
+    apiLog("POST","/api/shifts",201,"emp="+empId+" day="+DAYS[day]+" shift="+t+(overridden?" override=true":""));
+    feedItem(emp,"<b>"+esc(emp.name)+"</b> assigned the <b>"+SHIFTS[t].name+"</b> shift on "+DAYS[day]+
+      (t==="O"?" (off day).":" for "+esc(project)+".")+(overridden?" <b>Manager override applied.</b>":""),true);
+    toast(overridden?"Shift assigned with override":"Shift assigned",
+          emp.name+" → "+SHIFTS[t].name+" on "+DAYS[day]+" "+dayLabel(day)+(t==="O"?"":", allocated to "+project)+".",
+          overridden);
+    closeModals();
+    renderAll();
+  });
+
+  $("btn-clear-shift").addEventListener("click",function(){
+    var empId=parseInt($("assign-emp").value,10);
+    var day=parseInt($("assign-day").value,10);
+    var emp=empById(empId);
+    shifts[empId][day]=null;
+    apiLog("DELETE","/api/shifts?emp="+empId+"&day="+DAYS[day],204,"cell cleared");
+    feedItem(emp,"<b>"+esc(emp.name)+"</b>'s "+DAYS[day]+" shift was cleared — the slot is open again.",true);
+    toast("Slot cleared", emp.name+"'s "+DAYS[day]+" cell is now an open slot.");
+    closeModals();
+    renderAll();
+  });
+
+  /* ---------- grid / table clicks (delegated) ---------- */
+  document.addEventListener("click",function(e){
+    var cellEl=e.target.closest("[data-assign]");
+    if(cellEl){
+      var parts=cellEl.getAttribute("data-assign").split(":");
+      openAssign(parseInt(parts[0],10), parseInt(parts[1],10));
+      return;
+    }
+    var dayBtn=e.target.closest("[data-day]");
+    if(dayBtn){ selectedDay=parseInt(dayBtn.getAttribute("data-day"),10); renderGrid(); return; }
+    var deptBtn=e.target.closest("[data-dept]");
+    if(deptBtn){ deptFilter=deptBtn.getAttribute("data-dept"); renderFilters(); renderEmployees(); return; }
+    var assignEmp=e.target.closest("[data-assign-emp]");
+    if(assignEmp){ openAssign(parseInt(assignEmp.getAttribute("data-assign-emp"),10), TODAY); return; }
+    var removeEmp=e.target.closest("[data-remove-emp]");
+    if(removeEmp){
+      var id=parseInt(removeEmp.getAttribute("data-remove-emp"),10);
+      if(removeEmp.getAttribute("data-armed")==="1"){
+        var emp=empById(id);
+        if(backendLive){
+          apiFetch("/api/employees/"+id,{method:"DELETE"}).then(function(){
+            employees=employees.filter(function(x){return x.id!==id;});
+            delete shifts[id];
+            apiLog("DELETE","/api/employees/"+id,200,"removed from backend");
+            feedItem(null,"<b>"+esc(emp.name)+"</b> was removed from the roster (backend).",true);
+            toast("Employee removed (live)", emp.name+" and their shifts were deleted from the backend.");
+            renderAll(); refreshStats();
+          }).catch(function(error){
+            toast("Remove failed", error.detail||error.message, true);
+          });
+          return;
+        }
+        employees=employees.filter(function(x){return x.id!==id;});
+        delete shifts[id];
+        apiLog("DELETE","/api/employees/"+id,204,"removed from roster");
+        feedItem(null,"<b>"+esc(emp.name)+"</b> was removed from the roster.",true);
+        toast("Employee removed", emp.name+" and their shifts were deleted from the demo data.");
+        renderAll();
+      }else{
+        removeEmp.setAttribute("data-armed","1");
+        removeEmp.textContent="Confirm remove?";
+        removeEmp.className="btn small danger";
+        setTimeout(function(){
+          if(document.body.contains(removeEmp)){
+            removeEmp.removeAttribute("data-armed");
+            removeEmp.textContent="Remove";
+            removeEmp.className="btn small ghost";
+          }
+        },3500);
+      }
+    }
+  });
+
+  $("search").addEventListener("input",function(){
+    searchText=this.value;
+    renderEmployees();
+  });
+
+  /* ---------- auto-fill + reset ---------- */
+  $("btn-autofill").addEventListener("click",function(){
+    if(backendLive){
+      toast("Auto-fill simulated only","Live mode me shifts ek-ek karke assign karo — har shift backend validate karta hai.",true);
+      return;
+    }
+    var filled=0;
+    employees.forEach(function(emp){
+      var match=PROJECTS.filter(function(p){return p.dept===emp.dept;})[0];
+      for(var d=0;d<7;d++){
+        if(shifts[emp.id][d]) continue;
+        if(workCount(emp.id)>=5) break;
+        var prev=d>0?shifts[emp.id][d-1]:null;
+        var t=(prev&&(prev.t==="N"||prev.t==="E"))?"E":"D";
+        if(previewConflicts(emp.id,d,t).length===0){
+          shifts[emp.id][d]={t:t,p:match?match.name:null};
+          filled++;
+        }
+      }
+    });
+    apiLog("POST","/api/schedule/auto-fill",200,filled+" slots filled");
+    if(filled){
+      feedItem(null,"Auto-fill scheduled <b>"+filled+" open slot"+(filled>1?"s":"")+"</b> while respecting rest and 40-hour rules.",true);
+      toast("Auto-fill complete", filled+" open slot"+(filled>1?"s were":" was")+" filled without creating new conflicts.");
+    }else{
+      toast("Nothing to auto-fill","Every open slot is either filled or blocked by rest / overtime rules.",true);
+    }
+    renderAll();
+  });
+
+  $("btn-reset").addEventListener("click",function(){
+    if(backendLive){
+      deptFilter="All"; searchText=""; $("search").value=""; selectedDay=TODAY;
+      toast("Reloading from backend","Employees, shifts aur stats dobara GET ho rahe hain.");
+      loadBackend();
+      return;
+    }
+    resetData();
+    deptFilter="All"; searchText=""; $("search").value=""; selectedDay=TODAY;
+    apiLog("POST","/api/demo/reset",200,"seed data restored");
+    feedItem(null,"Demo data was reset to the original roster.",true);
+    toast("Demo reset","The original 10 employees and schedule are back.");
+    renderAll();
+  });
+
+  /* ---------- simulated live stream ---------- */
+  var LIVE_EVENTS=[
+    function(e){ return "<b>"+esc(e.name)+"</b> checked in for the "+SHIFTS[((shifts[e.id]||[])[TODAY]||{t:"D"}).t].name+" shift."; },
+    function(e){ return "<b>"+esc(e.name)+"</b> requested a shift swap for Saturday — awaiting manager approval."; },
+    function(e){ return "Coverage check passed for <b>"+esc(e.dept)+"</b> — all stations staffed."; },
+    function(e){ return "<b>"+esc(e.name)+"</b> completed a task and updated their availability."; },
+    function(e){ return "Resource rebalanced: one seat moved to <b>"+esc(e.dept)+"</b> for the evening peak."; },
+    function(e){ return "<b>"+esc(e.name)+"</b> confirmed tomorrow's shift from the mobile app."; },
+    function(e){ return "Timesheet synced for <b>"+esc(e.name)+"</b> — hours posted to payroll."; }
+  ];
+  function liveTick(){
+    if(!liveOn||!employees.length) return;
+    var emp=employees[Math.floor(Math.random()*employees.length)];
+    var make=LIVE_EVENTS[Math.floor(Math.random()*LIVE_EVENTS.length)];
+    feedItem(emp,make(emp),true);
+    if(Math.random()<0.5) apiLog("WS","/ws/updates → event",200,"pushed to 3 clients");
+  }
+  setInterval(liveTick, 5200);
+
+  $("btn-live").addEventListener("click",function(){
+    liveOn=!liveOn;
+    this.textContent=liveOn?"Pause":"Resume";
+    this.setAttribute("aria-pressed",String(liveOn));
+    $("live-dot").className="live-dot"+(liveOn?"":" paused");
+    apiLog("WS","/ws/updates",liveOn?200:204,liveOn?"stream resumed":"stream paused by user");
+  });
+
+  /* ---------- boot ---------- */
+  $("schedule-desc").textContent="Week of Mon "+dayLabel(0)+" – Sun "+dayLabel(6)+
+    " · Today is "+["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][TODAY]+
+    " · Click a cell to assign or change a shift";
+  renderAll(); // simulated data first — page is never empty
+  loadBackend(); // swaps in live data if localhost:8003 answers
+  apiLog("GET","/api/employees",200,employees.length+" records (simulated until health check returns)");
+  apiLog("GET","/api/shifts",200,"schedule loaded");
+  apiLog("WS","/ws/updates",101,"connected · live stream open");
+  feedItem(empById(3),"<b>Rohan Verma</b> checked in for the Morning shift at the Customer Support Desk.",false);
+  feedItem(empById(5),"<b>Vikram Singh</b>'s roster flagged a rest-period conflict for Wednesday.",false);
+  feedItem(null,"Weekly schedule published — <b>"+employees.length+" employees</b> notified over WebSocket.",false);
+})();
+</script>
+</body>
+</html>
